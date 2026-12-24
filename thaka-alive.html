@@ -1,0 +1,389 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>THAKA ذكا — The future runs on THAKA.</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,300;1,400&family=Inter:wght@300;400;500&display=swap">
+<script src="https://cdn.tailwindcss.com/3.4.17"></script>
+<script>
+  tailwind.config = { theme: { extend: {
+    fontFamily: { sans: ['Inter','Tajawal','system-ui','sans-serif'], serif: ['Cormorant Garamond','Georgia','serif'] },
+    colors: { navy: '#0F1426', cream: '#F0EEE4' }
+  } } };
+</script>
+<style>
+  /* Palette: Deep Navy #0F1426 + Cream White #F0EEE4 only (cream at varying opacity). No gradients. */
+  :root { --navy:#0F1426; --cream:#F0EEE4; --c:240,238,228; --ease:cubic-bezier(.16,1,.3,1); }
+  html { scroll-behavior:smooth; color-scheme:dark; }
+  body { margin:0; background:var(--navy); color:var(--cream); font-family:'Inter','Tajawal',system-ui,sans-serif; font-weight:300; overflow-x:hidden; -webkit-font-smoothing:antialiased; }
+  ::selection { background:var(--cream); color:var(--navy); }
+  html[dir="rtl"] body { font-family:'Tajawal','Inter',system-ui,sans-serif; }
+  html[dir="rtl"] * { letter-spacing:0 !important; }
+  html[dir="rtl"] .font-serif { font-family:'Tajawal',serif; font-weight:400; }
+  html[dir="rtl"] em { font-style:normal; }
+  html[dir="rtl"] h1, html[dir="rtl"] h2 { line-height:1.3; }
+  html[dir="rtl"] .arr { transform:scaleX(-1); }
+  html[dir="rtl"] .btn { letter-spacing:0; text-transform:none; font-size:.95rem; }
+
+  /* Decorative orb: own column, behind everything, low opacity, never over text */
+  .orb { position:absolute; inset:0; pointer-events:none; }
+  .orb > * { position:absolute; border-radius:50%; }
+  .orb-fill { inset:22%; background:var(--cream); opacity:.06; filter:blur(30px); animation:breathe 10s ease-in-out infinite; }
+  .orb-r1 { inset:6%; border:1px solid var(--cream); opacity:.10; animation:spin 120s linear infinite; }
+  .orb-r2 { inset:20%; border:1px solid var(--cream); opacity:.13; animation:spin 80s linear infinite reverse; }
+  .orb-r2::after { content:""; position:absolute; top:-3px; left:50%; width:6px; height:6px; border-radius:50%; background:var(--cream); }
+  @keyframes spin { to { transform:rotate(360deg) } }
+  @keyframes breathe { 0%,100% { transform:scale(1) } 50% { transform:scale(1.06) } }
+
+  /* Entrances: transform + opacity only */
+  .rise { opacity:0; animation:rise 1.7s var(--ease) forwards; animation-delay:calc(var(--i,0) * .15s + .1s); will-change:transform,opacity; }
+  @keyframes rise { from { opacity:0; transform:translate3d(0,44px,0) } to { opacity:1; transform:none } }
+  .reveal { opacity:0; transform:translate3d(0,52px,0); transition:opacity 1.5s var(--ease), transform 1.5s var(--ease); transition-delay:calc(var(--i,0) * .13s); will-change:transform,opacity; }
+  .reveal.in { opacity:1; transform:none; }
+  #page { transition:opacity .2s ease; } #page.swap { opacity:0; }
+
+  .card { position:relative; height:100%; border-radius:26px; background:rgba(var(--c),.04); border:1px solid rgba(var(--c),.15);
+    -webkit-backdrop-filter:blur(18px); backdrop-filter:blur(18px);
+    transition:transform .9s var(--ease), border-color .9s var(--ease), background-color .9s var(--ease), box-shadow .9s var(--ease); }
+  .card:hover { transform:translateY(-6px); border-color:rgba(var(--c),.4); background:rgba(var(--c),.065); box-shadow:0 22px 60px -28px rgba(var(--c),.2); }
+  .label { font-size:11px; letter-spacing:.34em; text-transform:uppercase; opacity:.6; display:flex; align-items:center; gap:.9rem; }
+  .label::before { content:""; width:26px; height:1px; background:var(--cream); opacity:.8; }
+
+  .btn { display:inline-flex; align-items:center; gap:.7rem; padding:1rem 2rem; border-radius:999px; font-size:.78rem; letter-spacing:.12em; text-transform:uppercase; font-weight:500; background:var(--cream); color:var(--navy); border:1px solid var(--cream); transition:transform .7s var(--ease), box-shadow .7s var(--ease), background-color .5s, color .5s; }
+  .btn:hover { transform:translateY(-3px); box-shadow:0 14px 40px -14px rgba(var(--c),.5); }
+  .btn-sm { padding:.55rem 1.1rem; font-size:.7rem; gap:.5rem; }
+  .btn-ghost { background:transparent; color:var(--cream); border:1px solid rgba(var(--c),.15); }
+  .btn-ghost:hover { background:var(--cream); color:var(--navy); border-color:var(--cream); }
+  .pulse { animation:lux 5.5s ease-in-out infinite; }
+  @keyframes lux { 0% { box-shadow:0 0 0 0 rgba(var(--c),.26) } 70%,100% { box-shadow:0 0 0 24px rgba(var(--c),0) } }
+  .lang { font-size:.78rem; color:var(--cream); background:transparent; border:1px solid rgba(var(--c),.15); border-radius:999px; padding:.45rem 1rem; cursor:pointer; transition:background .4s, color .4s, border-color .4s; font-family:'Tajawal','Inter',sans-serif; }
+  .lang:hover { background:var(--cream); color:var(--navy); border-color:var(--cream); }
+  .nav { background:rgba(var(--c),.05); -webkit-backdrop-filter:blur(22px); backdrop-filter:blur(22px); border:1px solid rgba(var(--c),.15); }
+  .soft { opacity:.62; transition:opacity .4s; } .soft:hover { opacity:1; }
+  .icon-link { width:44px; height:44px; display:grid; place-items:center; border-radius:50%; border:1px solid rgba(var(--c),.15); transition:background .5s, color .5s, transform .7s var(--ease), border-color .5s; }
+  .icon-link:hover { background:var(--cream); color:var(--navy); transform:translateY(-3px); border-color:var(--cream); }
+
+  .step { display:flex; align-items:center; gap:.9rem; padding:.75rem 1.1rem; border-radius:16px; background:rgba(var(--c),.04); border:1px solid rgba(var(--c),.12); font-size:.8rem; }
+  .step i { width:6px; height:6px; border-radius:50%; background:var(--cream); animation:blink 3.6s ease-in-out infinite; animation-delay:var(--d,0s); }
+  .step b { flex:1; height:1px; background:rgba(var(--c),.25); position:relative; overflow:hidden; }
+  .step b::after { content:""; position:absolute; top:0; bottom:0; width:30%; background:var(--cream); animation:sweep 4s ease-in-out infinite; animation-delay:var(--d,0s); }
+  @keyframes blink { 0%,100% { opacity:.3 } 50% { opacity:1 } }
+  @keyframes sweep { 0% { inset-inline-start:-30% } 100% { inset-inline-start:100% } }
+  .flow { stroke-dasharray:3 7; animation:dash 3s linear infinite; } @keyframes dash { to { stroke-dashoffset:-20 } }
+  .draw { stroke-dasharray:420; stroke-dashoffset:420; animation:draw 8s ease-in-out infinite; } @keyframes draw { 0% { stroke-dashoffset:420 } 55%,85% { stroke-dashoffset:0 } 100% { stroke-dashoffset:-420 } }
+
+  /* ===== Living background ===== */
+  /* Ambient glows: deep navy-slate (#1B2444) + cream at 4%, drifting via GPU transforms */
+  .ambient { position:fixed; inset:0; z-index:-10; overflow:hidden; pointer-events:none; }
+  .glow { position:absolute; border-radius:50%; will-change:transform; transform:translate3d(0,0,0); }
+  .g1 { width:80vmax; height:80vmax; top:-32vmax; inset-inline-start:-26vmax; background:radial-gradient(circle, rgba(27,36,68,.95), rgba(27,36,68,0) 66%); animation:drift1 40s ease-in-out infinite; }
+  .g2 { width:72vmax; height:72vmax; bottom:-34vmax; inset-inline-end:-22vmax; background:radial-gradient(circle, rgba(27,36,68,.85), rgba(27,36,68,0) 66%); animation:drift2 48s ease-in-out infinite; }
+  .g3 { width:56vmax; height:56vmax; top:28%; inset-inline-start:32%; background:radial-gradient(circle, rgba(240,238,228,.04), rgba(240,238,228,0) 66%); animation:drift3 56s ease-in-out infinite; }
+  @keyframes drift1 { 0%,100% { transform:translate3d(0,0,0) scale(1) } 50% { transform:translate3d(9vmax,7vmax,0) scale(1.08) } }
+  @keyframes drift2 { 0%,100% { transform:translate3d(0,0,0) scale(1) } 50% { transform:translate3d(-8vmax,-9vmax,0) scale(1.1) } }
+  @keyframes drift3 { 0%,100% { transform:translate3d(0,0,0) } 33% { transform:translate3d(-10vmax,6vmax,0) } 66% { transform:translate3d(7vmax,-6vmax,0) } }
+  #mesh { width:100%; height:100%; }
+  /* Film grain: static SVG noise at 3% */
+  .grain { position:fixed; inset:0; z-index:-9; pointer-events:none; opacity:.03;
+    background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='180' height='180'><filter id='n' x='0' y='0' width='100%25' height='100%25'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 .94  0 0 0 0 .93  0 0 0 0 .89  1 0 0 0 0'/></filter><rect width='100%25' height='100%25' filter='url(%23n)'/></svg>");
+    background-size:180px 180px; }
+
+  /* Card hover spotlight: surface glow + border glow follow the cursor */
+  .card > * { position:relative; z-index:1; }
+  .card::before, .card::after { content:""; position:absolute; border-radius:inherit; pointer-events:none; opacity:0; transition:opacity .6s ease; }
+  .card::before { inset:0; background:radial-gradient(420px circle at var(--mx,50%) var(--my,50%), rgba(240,238,228,.09), rgba(240,238,228,0) 62%); }
+  .card::after { inset:-1px; padding:1px; background:radial-gradient(240px circle at var(--mx,50%) var(--my,50%), rgba(240,238,228,.8), rgba(240,238,228,0) 70%);
+    -webkit-mask:linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite:xor; mask-composite:exclude; }
+  .card:hover::before, .card:hover::after { opacity:1; }
+  @media (hover:none) { .card::before, .card::after { display:none; } }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation:none !important; transition:none !important; }
+    .rise,.reveal { opacity:1; transform:none; }
+  }
+</style>
+</head>
+<body>
+
+<!-- Living background layers (all behind content, never interactive) -->
+<div class="ambient -z-10 pointer-events-none" aria-hidden="true"><div class="glow g1"></div><div class="glow g2"></div><div class="glow g3"></div></div>
+<canvas id="mesh" class="fixed inset-0 -z-10 pointer-events-none" aria-hidden="true"></canvas>
+<div class="grain pointer-events-none" aria-hidden="true"></div>
+
+<!-- NAVBAR -->
+<header class="fixed top-4 inset-x-0 z-50 px-4">
+  <div class="nav max-w-5xl mx-auto rounded-full h-14 ps-4 pe-2.5 flex items-center justify-between">
+    <a href="#top" class="flex items-center gap-3 h-full">
+      <img src="LOGO_URL_HERE" alt="THAKA Logo" class="h-8 w-auto object-contain" onerror="this.style.display='none'" />
+      <span class="flex items-baseline gap-2 leading-none"><span class="font-normal tracking-[.36em] text-[13px]">THAKA</span><span class="text-[15px] opacity-70" style="font-family:'Tajawal',sans-serif">ذكا</span></span>
+    </a>
+    <div class="flex items-center gap-2.5">
+      <button id="langBtn" class="lang" type="button" aria-label="Switch language">عربي</button>
+      <a href="https://wa.me/962772614475" target="_blank" rel="noopener" class="btn btn-sm">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.5 12a8.5 8.5 0 0 1-12.6 7.4L3.5 20.5l1.2-4.2A8.5 8.5 0 1 1 20.5 12Z"/><path d="M9.2 8.6c-.3.5-.3 1.2 0 1.9.8 1.8 2.2 3.2 4 4 .7.3 1.4.3 1.9 0l.7-.8-1.8-1-.8.6c-.9-.4-1.7-1.2-2.1-2.100l.6-.8-1-1.800-.7.2Z"/></svg>
+        <span class="hidden sm:inline" data-i18n="wa">Contact via WhatsApp</span><span class="sm:hidden" data-i18n="wa_s">WhatsApp</span>
+      </a>
+    </div>
+  </div>
+</header>
+
+<div id="page">
+<main id="top">
+
+<!-- HERO -->
+<section class="relative isolate min-h-screen px-6 sm:px-12 pt-32 pb-24 flex items-center overflow-hidden">
+  <div class="relative max-w-6xl mx-auto w-full grid lg:grid-cols-12 gap-12 lg:gap-16 items-center">
+    <div class="lg:col-span-7 relative z-10">
+      <p class="rise label" style="--i:0" data-i18n="tag">AI Enterprise</p>
+      <h1 class="rise font-serif font-light mt-9 leading-[.98] tracking-[-.02em]" style="--i:1;font-size:clamp(2.9rem,6.6vw,6.2rem)" data-i18n="h1">The future<br>runs on <em class="italic opacity-70">THAKA.</em></h1>
+      <p class="rise mt-10 max-w-lg text-base sm:text-lg leading-[1.8] opacity-75" style="--i:3" data-i18n="sub">Autonomous AI agents and intelligent workflows that handle the routine, anticipate the next move, and keep your enterprise moving around the clock.</p>
+      <div class="rise mt-12 flex flex-wrap items-center gap-4" style="--i:4">
+        <a href="https://wa.me/962772614475?text=Hello%20THAKA" target="_blank" rel="noopener" class="btn pulse"><span data-i18n="wa">Contact via WhatsApp</span>
+          <svg class="arr" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+        <a href="#capabilities" class="btn btn-ghost" data-i18n="cta2">Explore Capabilities</a>
+      </div>
+    </div>
+
+    <!-- Decorative orb lives in its own column; behind all content -->
+    <div class="hidden lg:block lg:col-span-5 relative aspect-square">
+      <div class="orb -z-10 pointer-events-none" aria-hidden="true"><div class="orb-fill"></div><div class="orb-r1"></div><div class="orb-r2"></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- CAPABILITIES (BENTO) -->
+<section id="capabilities" class="px-6 sm:px-12 py-28 sm:py-40">
+  <div class="max-w-6xl mx-auto">
+    <div class="reveal mb-20">
+      <p class="label" data-i18n="cap_tag">Capabilities</p>
+      <h2 class="mt-8 font-serif font-light leading-[1] tracking-[-.015em]" style="font-size:clamp(2.4rem,6vw,5rem)" data-i18n="cap_h">Intelligence that<br>works while you lead.</h2>
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-6 md:auto-rows-[minmax(240px,auto)] gap-6">
+
+      <div class="reveal md:col-span-4 md:row-span-2" style="--i:0"><article class="card p-10 sm:p-14 flex flex-col">
+        <p class="label" data-i18n="a_k">I</p>
+        <h3 class="mt-8 font-serif font-light text-4xl sm:text-6xl leading-none tracking-[-.01em]" data-i18n="a_t">Autonomous AI Agents</h3>
+        <p class="mt-6 max-w-sm leading-[1.8] opacity-70" data-i18n="a_d">Agents that perceive, reason, and act on their own, so decisions never wait.</p>
+        <div class="mt-auto pt-14 grid gap-3 max-w-md">
+          <div class="step"><i></i><span class="w-20" data-i18n="a_s1">Perceive</span><b></b></div>
+          <div class="step"><i style="--d:1.2s"></i><span class="w-20" data-i18n="a_s2">Reason</span><b style="--d:1.2s"></b></div>
+          <div class="step"><i style="--d:2.4s"></i><span class="w-20" data-i18n="a_s3">Act</span><b style="--d:2.4s"></b></div>
+        </div>
+      </article></div>
+
+      <div class="reveal md:col-span-2" style="--i:1"><article class="card p-9 flex flex-col">
+        <svg dir="ltr" viewBox="0 0 200 80" class="w-full h-20" fill="none" aria-hidden="true">
+          <path class="flow" d="M20 18 C68 18 68 40 100 40 M20 62 C68 62 68 40 100 40 M100 40 L180 40" stroke="#F0EEE4" stroke-opacity=".6"/>
+          <circle cx="20" cy="18" r="3.5" fill="#F0EEE4"/><circle cx="20" cy="62" r="3.5" fill="#F0EEE4"/>
+          <circle cx="100" cy="40" r="8" fill="#0F1426" stroke="#F0EEE4"/><circle cx="180" cy="40" r="4" fill="#F0EEE4"/>
+        </svg>
+        <h3 class="mt-auto pt-8 font-serif font-light text-3xl leading-tight" data-i18n="b_t">Intelligent Workflows</h3>
+        <p class="mt-3 text-sm leading-[1.8] opacity-70" data-i18n="b_d">Processes that run end to end and improve with every cycle.</p>
+      </article></div>
+
+      <div class="reveal md:col-span-2" style="--i:2"><article class="card p-9 flex flex-col">
+        <svg dir="ltr" viewBox="0 0 220 80" class="w-full h-20" fill="none" aria-hidden="true">
+          <path d="M0 76 H220" stroke="#F0EEE4" stroke-opacity=".15"/>
+          <path class="draw" d="M0 68 C30 64 40 44 70 48 S110 58 140 32 S190 18 220 10" stroke="#F0EEE4" stroke-width="1.3" stroke-linecap="round"/>
+          <circle cx="218" cy="10" r="3" fill="#F0EEE4"/>
+        </svg>
+        <h3 class="mt-auto pt-8 font-serif font-light text-3xl leading-tight" data-i18n="c_t">Predictive Analytics</h3>
+        <p class="mt-3 text-sm leading-[1.8] opacity-70" data-i18n="c_d">Foresight that flags what’s next before it arrives.</p>
+      </article></div>
+
+      <div class="reveal md:col-span-2" style="--i:1"><article class="card p-9 flex flex-col justify-between">
+        <p class="font-serif font-light text-7xl leading-none tracking-[-.03em]" dir="ltr">24/7</p>
+        <p class="text-sm leading-[1.8] opacity-70" data-i18n="d_t">Always on. Never idle.</p>
+      </article></div>
+
+      <div class="reveal md:col-span-4" style="--i:2"><article class="card p-10 sm:p-14 flex flex-col sm:flex-row sm:items-center justify-between gap-10">
+        <h3 class="font-serif font-light text-3xl sm:text-5xl leading-[1.05]" data-i18n="e_t">Ready for a business<br>that runs itself?</h3>
+        <a href="https://wa.me/962772614475?text=Hello%20THAKA" target="_blank" rel="noopener" class="btn shrink-0 self-start sm:self-auto"><span data-i18n="wa">Contact via WhatsApp</span>
+          <svg class="arr" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+      </article></div>
+
+    </div>
+  </div>
+</section>
+</main>
+
+<!-- FOOTER -->
+<footer class="px-6 sm:px-12 pb-12">
+  <div class="max-w-6xl mx-auto h-px mb-12 bg-cream/15"></div>
+  <div class="max-w-6xl mx-auto flex flex-col md:flex-row gap-10 md:items-center justify-between">
+    <div>
+      <div class="flex items-center gap-3">
+        <img src="LOGO_URL_HERE" alt="THAKA Logo" class="h-8 w-auto object-contain" onerror="this.style.display='none'" />
+        <span class="flex items-baseline gap-2 leading-none"><span class="tracking-[.36em] text-[13px]">THAKA</span><span class="opacity-70" style="font-family:'Tajawal',sans-serif">ذكا</span></span>
+      </div>
+      <p class="mt-3 text-xs opacity-60" data-i18n="f_tag">Autonomous intelligence for modern enterprise.</p>
+    </div>
+    <div class="flex items-center gap-4">
+      <a href="https://wa.me/962772614475" target="_blank" rel="noopener" class="btn">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.5 12a8.5 8.5 0 0 1-12.6 7.4L3.5 20.5l1.2-4.2A8.5 8.5 0 1 1 20.5 12Z"/><path d="M9.2 8.6c-.3.5-.3 1.2 0 1.9.8 1.8 2.2 3.2 4 4 .7.3 1.4.3 1.9 0l.7-.8-1.8-1-.8.6c-.9-.4-1.7-1.2-2.1-2.100l.6-.8-1-1.800-.7.2Z"/></svg>
+        <span data-i18n="wa">Contact via WhatsApp</span></a>
+      <a href="https://www.instagram.com/thakaco.ai/" target="_blank" rel="noopener" class="icon-link" aria-label="Instagram">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.4" cy="6.6" r="1" fill="currentColor" stroke="none"/></svg>
+      </a>
+    </div>
+  </div>
+  <div class="max-w-6xl mx-auto mt-10 flex flex-wrap gap-4 justify-between text-xs opacity-60">
+    <a href="mailto:info@thakaco.com" class="soft" dir="ltr">info@thakaco.com</a>
+    <span data-i18n="rights">© 2026 THAKA. All rights reserved.</span>
+  </div>
+</footer>
+</div>
+
+<script>
+  const I18N = {
+    en: {
+      title: "THAKA ذكا — The future runs on THAKA.",
+      wa: "Contact via WhatsApp", wa_s: "WhatsApp",
+      tag: "AI Enterprise",
+      h1: 'The future<br>runs on <em class="italic opacity-70">THAKA.</em>',
+      sub: "Autonomous AI agents and intelligent workflows that handle the routine, anticipate the next move, and keep your enterprise moving around the clock.",
+      cta2: "Explore Capabilities",
+      cap_tag: "Capabilities", cap_h: "Intelligence that<br>works while you lead.",
+      a_k: "I", a_t: "Autonomous AI Agents", a_d: "Agents that perceive, reason, and act on their own, so decisions never wait.",
+      a_s1: "Perceive", a_s2: "Reason", a_s3: "Act",
+      b_t: "Intelligent Workflows", b_d: "Processes that run end to end and improve with every cycle.",
+      c_t: "Predictive Analytics", c_d: "Foresight that flags what’s next before it arrives.",
+      d_t: "Always on. Never idle.", e_t: "Ready for a business<br>that runs itself?",
+      f_tag: "Autonomous intelligence for modern enterprise.",
+      rights: "© 2026 THAKA. All rights reserved.", toggle: "عربي"
+    },
+    ar: {
+      title: "ذكا — المستقبل.. يُدار بـ ذكا.",
+      wa: "تواصل عبر واتساب", wa_s: "واتساب",
+      tag: "مؤسسة ذكاء اصطناعي",
+      h1: "المستقبل..<br>يُدار بـ ذكا.",
+      sub: "وكلاء ذكاء اصطناعي مستقلون ومسارات عمل ذكية تتولّى المهام المتكررة، وتستبق الخطوة التالية، وتُبقي مؤسستك في حركة دائمة على مدار الساعة.",
+      cta2: "استكشف القدرات",
+      cap_tag: "القدرات", cap_h: "ذكاء يعمل<br>بينما أنت تقود.",
+      a_k: "١", a_t: "وكلاء ذكاء اصطناعي مستقلون", a_d: "وكلاء يدركون ويستنتجون ويتصرّفون بمفردهم، فلا تنتظر القرارات أحدًا.",
+      a_s1: "يدرك", a_s2: "يستنتج", a_s3: "ينفّذ",
+      b_t: "مسارات عمل ذكية", b_d: "عمليات تعمل من البداية إلى النهاية وتتحسّن مع كل دورة.",
+      c_t: "التحليلات التنبؤية", c_d: "بصيرة تكشف القادم قبل أن يحدث.",
+      d_t: "حاضر دائمًا. بلا توقّف.", e_t: "هل أنت مستعد<br>لأعمال تدير نفسها؟",
+      f_tag: "ذكاء مستقل للمؤسسات العصرية.",
+      rights: "© 2026 ذكا. جميع الحقوق محفوظة.", toggle: "EN"
+    }
+  };
+
+  const page = document.getElementById('page'), btn = document.getElementById('langBtn');
+  let lang = 'en', tajawalLoaded = false;
+
+  function loadTajawal() {
+    if (tajawalLoaded) return; tajawalLoaded = true;
+    const l = document.createElement('link'); l.rel = 'stylesheet';
+    l.href = 'https://fonts.googleapis.com/css2?family=Tajawal:wght@300;400;500;700&display=swap';
+    document.head.appendChild(l);
+  }
+
+  function applyLang(l) {
+    lang = l; const d = I18N[l];
+    if (l === 'ar') loadTajawal();
+    document.documentElement.lang = l;
+    document.documentElement.dir = l === 'ar' ? 'rtl' : 'ltr';
+    document.title = d.title;
+    document.querySelectorAll('[data-i18n]').forEach(el => { const v = d[el.dataset.i18n]; if (v !== undefined) el.innerHTML = v; });
+    btn.textContent = d.toggle;
+    btn.setAttribute('aria-label', l === 'ar' ? 'Switch to English' : 'التبديل إلى العربية');
+    try { localStorage.setItem('thaka-lang', l); } catch (e) {}
+  }
+  loadTajawal(); // keeps the ذكا wordmark in Tajawal in both languages
+  btn.addEventListener('click', () => {
+    page.classList.add('swap');
+    setTimeout(() => { applyLang(lang === 'en' ? 'ar' : 'en'); page.classList.remove('swap'); }, 200);
+  });
+  try { if (localStorage.getItem('thaka-lang') === 'ar') applyLang('ar'); } catch (e) {}
+
+  const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }),
+    { threshold: .12, rootMargin: '0px 0px -5% 0px' });
+  document.querySelectorAll('.reveal').forEach(el => io.observe(el));
+</script>
+<script>
+  // ===== Neural mesh canvas (cream hairline network, mouse-reactive) =====
+  (function () {
+    const cv = document.getElementById('mesh'); if (!cv) return;
+    const ctx = cv.getContext('2d', { alpha: true });
+    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const mouse = { x: -9999, y: -9999 };
+    let W = 0, H = 0, nodes = [], raf = 0, last = 0, LINK = 140, REACH = 170;
+
+    function size() {
+      W = window.innerWidth; H = window.innerHeight;
+      const dpr = Math.min(window.devicePixelRatio || 1, W < 700 ? 1.5 : 2);
+      cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      const target = W < 700 ? 30 : W < 1100 ? 52 : 78;            // fewer particles on small screens
+      LINK = W < 700 ? 105 : 140; REACH = W < 700 ? 130 : 170;
+      while (nodes.length < target) nodes.push({ x: Math.random() * W, y: Math.random() * H, vx: (Math.random() - .5) * .28, vy: (Math.random() - .5) * .28, r: .9 + Math.random() * .9 });
+      if (nodes.length > target) nodes.length = target;
+      nodes.forEach(n => { if (n.x > W) n.x = Math.random() * W; if (n.y > H) n.y = Math.random() * H; });
+      if (reduce) draw();
+    }
+
+    function step(dt) {
+      for (const n of nodes) {
+        const dx = n.x - mouse.x, dy = n.y - mouse.y, d2 = dx * dx + dy * dy;
+        if (d2 < 150 * 150 && d2 > 1) { const d = Math.sqrt(d2), f = (1 - d / 150) * .9 * dt; n.x += dx / d * f; n.y += dy / d * f; }
+        n.x += n.vx * dt; n.y += n.vy * dt;
+        if (n.x < -20) n.x = W + 20; else if (n.x > W + 20) n.x = -20;
+        if (n.y < -20) n.y = H + 20; else if (n.y > H + 20) n.y = -20;
+      }
+    }
+
+    function draw() {
+      ctx.clearRect(0, 0, W, H);
+      ctx.lineWidth = .6;
+      const L2 = LINK * LINK;
+      for (let i = 0; i < nodes.length; i++) {
+        const a = nodes[i];
+        for (let j = i + 1; j < nodes.length; j++) {
+          const b = nodes[j], dx = a.x - b.x, dy = a.y - b.y, d2 = dx * dx + dy * dy;
+          if (d2 < L2) {
+            ctx.strokeStyle = 'rgba(240,238,228,' + ((1 - Math.sqrt(d2) / LINK) * .10).toFixed(3) + ')';
+            ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
+          }
+        }
+        const mx = a.x - mouse.x, my = a.y - mouse.y, md = Math.sqrt(mx * mx + my * my);
+        if (md < REACH) {
+          ctx.strokeStyle = 'rgba(240,238,228,' + ((1 - md / REACH) * .12).toFixed(3) + ')';
+          ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(mouse.x, mouse.y); ctx.stroke();
+        }
+      }
+      ctx.fillStyle = 'rgba(240,238,228,.12)';
+      for (const n of nodes) { ctx.beginPath(); ctx.arc(n.x, n.y, n.r, 0, 6.2832); ctx.fill(); }
+    }
+
+    function loop(t) {
+      const dt = Math.min(48, t - last) / 16.667; last = t;
+      step(dt); draw(); raf = requestAnimationFrame(loop);
+    }
+    function start() { if (!raf && !reduce) { last = performance.now(); raf = requestAnimationFrame(loop); } }
+    function stop() { cancelAnimationFrame(raf); raf = 0; }
+
+    let rt; window.addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(size, 150); });
+    document.addEventListener('visibilitychange', () => document.hidden ? stop() : start());
+    if (!reduce) {
+      window.addEventListener('pointermove', e => { mouse.x = e.clientX; mouse.y = e.clientY; }, { passive: true });
+      document.addEventListener('pointerleave', () => { mouse.x = mouse.y = -9999; });
+      window.addEventListener('touchmove', e => { const t = e.touches[0]; if (t) { mouse.x = t.clientX; mouse.y = t.clientY; } }, { passive: true });
+      window.addEventListener('touchend', () => { mouse.x = mouse.y = -9999; }, { passive: true });
+    }
+    size(); start();
+  })();
+
+  // ===== Card spotlight: feed cursor position to CSS =====
+  document.querySelectorAll('.card').forEach(c => c.addEventListener('pointermove', e => {
+    const r = c.getBoundingClientRect();
+    c.style.setProperty('--mx', (e.clientX - r.left) + 'px');
+    c.style.setProperty('--my', (e.clientY - r.top) + 'px');
+  }, { passive: true }));
+</script>
+</body>
+</html>
